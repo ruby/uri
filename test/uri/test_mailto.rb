@@ -131,6 +131,16 @@ class URI::TestMailTo < Test::Unit::TestCase
     assert_equal(ok_all, ok.flatten.join("\0"))
   end
 
+  def test_build_percent_encodes_unsafe_address_characters
+    address = "#!$%&'*+-/=?^_`{}|@example.org"
+    uri = URI::MailTo.build(:to => address)
+    assert_equal(
+      "mailto:%23!$%25&'*+-%2F=%3F%5E_%60%7B%7D%7C@example.org",
+      uri.to_s
+    )
+    assert_equal(address, uri.to.gsub(/%\h\h/) { |esc| [esc[1, 2]].pack('H2') })
+  end
+
   def test_initializer
     assert_raise(URI::InvalidComponentError) do
       URI::MailTo.new('mailto', 'sdmitry:bla', 'localhost', '2000', nil,

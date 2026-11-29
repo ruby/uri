@@ -87,9 +87,9 @@ module URI
 
       case tmp[:to]
       when Array
-        tmp[:opaque] = tmp[:to].join(',')
+        tmp[:opaque] = tmp[:to].map { |addr| encode_to_addrs(addr) }.join(',')
       when String
-        tmp[:opaque] = tmp[:to].dup
+        tmp[:opaque] = encode_to_addrs(tmp[:to])
       else
         tmp[:opaque] = ''
       end
@@ -119,6 +119,15 @@ module URI
 
       super(tmp)
     end
+
+    # Percent-encode octets that cannot appear raw in a mailto addr-spec.
+    # '+' is left as-is: RFC 6068 allows it for subaddresses.
+    def self.encode_to_addrs(str)
+      str.to_s.b.gsub(/%(?!\h\h)|[^!$&-.0-;=@-Z_a-z~%]/n) { |char|
+        '%%%02X' % char.ord
+      }
+    end
+    private_class_method :encode_to_addrs
 
     #
     # == Description
