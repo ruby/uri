@@ -49,6 +49,13 @@ class URI::TestFTP < Test::Unit::TestCase
                  uri.to_s)
   end
 
+  def test_normalize_empty_path
+    assert_equal('ftp://ftp.example.com/', URI.parse('ftp://ftp.example.com').normalize.to_s)
+    assert_equal('ftp://ftp.example.com/', URI.parse('FTP://FTP.Example.COM').normalize.to_s)
+    assert_equal('ftp://ftp.example.com/pub', URI.parse('ftp://ftp.example.com/pub').normalize.to_s)
+    assert_equal('ftp://ftp.example.com/%2Fpub', URI.parse('ftp://ftp.example.com/%2Fpub').normalize.to_s)
+  end
+
   def test_select
     assert_equal(['ftp', 'a.b.c', 21], URI.parse('ftp://a.b.c/').select(:scheme, :host, :port))
     u = URI.parse('ftp://a.b.c/')
