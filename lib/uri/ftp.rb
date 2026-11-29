@@ -247,6 +247,20 @@ module URI
     end
     protected :set_path
 
+    # An empty FTP path is the login directory. Generic#normalize! would
+    # pass "/" through set_path, which encodes it as the root (%2F).
+    def normalize!
+      if path&.empty?
+        @path = '/'
+      end
+      if scheme && scheme != scheme.downcase
+        set_scheme(scheme.downcase)
+      end
+      if host && host != host.downcase
+        set_host(host.downcase)
+      end
+    end
+
     # Returns a String representation of the URI::FTP.
     def to_s
       save_path = nil
