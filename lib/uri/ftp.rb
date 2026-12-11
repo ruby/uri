@@ -99,11 +99,12 @@ module URI
       # FTP path  ->  URL path
       # foo/bar       /foo/bar
       # /foo/bar      /%2Ffoo/bar
+      # (none)        /
       #
       if args.kind_of?(Array)
-        args[3] = '/' + args[3].sub(/^\//, '%2F')
+        args[3] = '/' + (args[3] || '').sub(/^\//, '%2F')
       else
-        args[:path] = '/' + args[:path].sub(/^\//, '%2F')
+        args[:path] = '/' + (args[:path] || '').sub(/^\//, '%2F')
       end
 
       tmp = Util::make_components_hash(self, args)
