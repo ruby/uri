@@ -254,6 +254,7 @@ class URI::TestCommon < Test::Unit::TestCase
   end
 
   def test_decode_uri_component
+    assert_equal("\xAB".b * 4, URI.decode_uri_component("%AB%aB%Ab%ab", Encoding::BINARY))
     assert_equal(" +!\"\#$%&'()*+,-./09:;<=>?@AZ[\\]^_`az{|}~",
                  URI.decode_uri_component(
                    "%20+%21%22%23%24%25%26%27%28%29*%2B%2C-.%2F09%3A%3B%3C%3D%3E%3F%40" \
