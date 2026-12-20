@@ -341,20 +341,22 @@ module URI
   end
 
   TBLENCWWWCOMP_ = {} # :nodoc:
+  TBLDECWWWCOMP_ = {} # :nodoc:
+  hex = "0123456789ABCDEF".chars
+  hex_cases = hex.map { |digit| [digit, digit.downcase].uniq }
   256.times do |i|
-    TBLENCWWWCOMP_[-i.chr] = -('%%%02X' % i)
+    high, low = i >> 4, i & 15
+    byte = -i.chr
+    TBLENCWWWCOMP_[byte] = -"%#{hex[high]}#{hex[low]}"
+    hex_cases[low].each do |l|
+      hex_cases[high].each do |h|
+        TBLDECWWWCOMP_["%#{h}#{l}"] = byte
+      end
+    end
   end
   TBLENCURICOMP_ = TBLENCWWWCOMP_.dup.freeze # :nodoc:
   TBLENCWWWCOMP_[' '] = '+'
   TBLENCWWWCOMP_.freeze
-  TBLDECWWWCOMP_ = {} # :nodoc:
-  256.times do |i|
-    h, l = i>>4, i&15
-    TBLDECWWWCOMP_[-('%%%X%X' % [h, l])] = -i.chr
-    TBLDECWWWCOMP_[-('%%%x%X' % [h, l])] = -i.chr
-    TBLDECWWWCOMP_[-('%%%X%x' % [h, l])] = -i.chr
-    TBLDECWWWCOMP_[-('%%%x%x' % [h, l])] = -i.chr
-  end
   TBLDECWWWCOMP_['+'] = ' '
   TBLDECWWWCOMP_.freeze
 
