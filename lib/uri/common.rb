@@ -148,9 +148,10 @@ module URI
   #
   #   URI.scheme_list
   #   # =>
-  #   {"MAILTO"=>URI::MailTo,
-  #    "LDAPS"=>URI::LDAPS,
+  #   {"LDAPS"=>URI::LDAPS,
+  #    "MAILTO"=>URI::MailTo,
   #    "WS"=>URI::WS,
+  #    "WSS"=>URI::WSS,
   #    "HTTP"=>URI::HTTP,
   #    "HTTPS"=>URI::HTTPS,
   #    "LDAP"=>URI::LDAP,
