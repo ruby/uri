@@ -304,6 +304,9 @@ module URI
       component.each do |c|
         self.__send__("#{c}=", oth.__send__(c))
       end
+      # host= and port= clear the userinfo set just before them,
+      # so copy it again once all the components are in place.
+      set_userinfo(oth.user, oth.password) if component.include?(:userinfo)
     end
     private :replace!
 
