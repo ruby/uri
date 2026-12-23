@@ -252,6 +252,11 @@ class URI::TestGeneric < Test::Unit::TestCase
     refute_nil(u.merge!("../baz"))
     assert_equal('http://foo/baz', u.to_s)
 
+    u = URI.parse('http://us:pw@example.com:8080/a/b')
+    refute_nil(u.merge!("/z"))
+    assert_equal('http://us:pw@example.com:8080/z', u.to_s)
+    assert_equal('us:pw', u.userinfo)
+
     url = URI.parse('http://a/b//c') + 'd//e'
     assert_equal('http://a/b//d//e', url.to_s)
 
