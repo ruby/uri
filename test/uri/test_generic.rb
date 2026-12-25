@@ -313,6 +313,24 @@ class URI::TestGeneric < Test::Unit::TestCase
     }
   end
 
+  def test_merge_path_dot_removal
+    {
+      'http://h/a/b/./c' => {
+        '../d' => 'http://h/a/d',
+        'd'    => 'http://h/a/b/d',
+        '..'   => 'http://h/a/',
+      },
+      'http://h/./a/b'   => { '../c' => 'http://h/c' },
+      'http://h/a/.'     => { 'b' => 'http://h/a/b' },
+      'http://h/a/./../b' => { 'c' => 'http://h/c' },
+    }.each { |base, map|
+      map.each { |rel, expected|
+        assert_equal(expected, URI.parse(base).merge(rel).to_s,
+                     "#{base} + #{rel}")
+      }
+    }
+  end
+
   def test_merge_path_dot_dot_removal_is_linear
     # Regression guard for the previous O(n^2) base-path ".." removal:
     # merging a base full of "a/../" segments must scale linearly.
