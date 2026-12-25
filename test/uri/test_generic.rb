@@ -898,6 +898,10 @@ class URI::TestGeneric < Test::Unit::TestCase
   def test_ipv6
     assert_equal("[::1]", URI("http://[::1]/bar/baz").host)
     assert_equal("::1", URI("http://[::1]/bar/baz").hostname)
+    assert_equal("[::1:2:3:4:5:6]", URI("http://[::1:2:3:4:5:6]/bar/baz").host)
+    assert_equal("::1:2:3:4:5:6", URI("http://[::1:2:3:4:5:6]/bar/baz").hostname)
+    assert_equal("[::1:2:3:4:192.0.2.1]", URI("http://[::1:2:3:4:192.0.2.1]/bar/baz").host)
+    assert_equal("::1:2:3:4:192.0.2.1", URI("http://[::1:2:3:4:192.0.2.1]/bar/baz").hostname)
 
     u = URI("http://foo/bar")
     assert_equal("http://foo/bar", u.to_s)
@@ -905,6 +909,8 @@ class URI::TestGeneric < Test::Unit::TestCase
     assert_equal("http://[::1]/bar", u.to_s)
     u.hostname = "::1"
     assert_equal("http://[::1]/bar", u.to_s)
+    u.hostname = "::1:2:3:4:5:6"
+    assert_equal("http://[::1:2:3:4:5:6]/bar", u.to_s)
 
     u = URI("file://foo/bar")
     u.hostname = ''
