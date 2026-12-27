@@ -32,9 +32,6 @@ module URI
       fragment
     ].freeze
 
-    #
-    # == Description
-    #
     # Creates a new URI::HTTP object from components, with syntax checking.
     #
     # The components accepted are userinfo, host, port, path, query, and
@@ -73,9 +70,6 @@ module URI
       ret
     end
 
-    #
-    # == Description
-    #
     # Returns the full path for an HTTP request, as required by Net::HTTP::Get.
     #
     # If the URI contains a query, the full path is URI#path + '?' + URI#query.
@@ -93,9 +87,6 @@ module URI
       url.start_with?(?/.freeze) ? url : ?/ + url
     end
 
-    #
-    # == Description
-    #
     # Returns the authority for an HTTP uri, as defined in
     # https://www.rfc-editor.org/rfc/rfc3986#section-3.2.
     #
@@ -114,9 +105,6 @@ module URI
       end
     end
 
-    #
-    # == Description
-    #
     # Returns the origin for an HTTP uri, as defined in
     # https://www.rfc-editor.org/rfc/rfc6454.
     #
