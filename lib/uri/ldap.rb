@@ -49,9 +49,6 @@ module URI
       SCOPE_BASE = 'base',
     ].freeze
 
-    #
-    # == Description
-    #
     # Creates a new URI::LDAP object from components, with syntax checking.
     #
     # The components accepted are host, port, dn, attributes,
@@ -89,9 +86,6 @@ module URI
       return super(tmp)
     end
 
-    #
-    # == Description
-    #
     # Creates a new URI::LDAP object from generic URI components as per
     # RFC 2396. No LDAP-specific syntax checking is performed.
     #
