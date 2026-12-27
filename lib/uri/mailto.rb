@@ -55,9 +55,6 @@ module URI
     EMAIL_REGEXP = /\A[a-zA-Z0-9.!\#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\z/
     # :startdoc:
 
-    #
-    # == Description
-    #
     # Creates a new URI::MailTo object from components, with syntax checking.
     #
     # Components can be provided as an Array or Hash. If an Array is used,
@@ -120,9 +117,6 @@ module URI
       super(tmp)
     end
 
-    #
-    # == Description
-    #
     # Creates a new URI::MailTo object from generic URL components with
     # no syntax checking.
     #
