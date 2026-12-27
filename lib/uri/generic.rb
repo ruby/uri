@@ -65,11 +65,11 @@ module URI
     end
 
     #
-    # == Synopsis
+    # Synopsis:
     #
     # See ::new.
     #
-    # == Description
+    # Description:
     #
     # At first, tries to create a new URI::Generic instance using
     # URI::Generic::build. But, if exception URI::InvalidComponentError is raised,
@@ -102,11 +102,11 @@ module URI
     end
 
     #
-    # == Synopsis
+    # Synopsis:
     #
     # See ::new.
     #
-    # == Description
+    # Description:
     #
     # Creates a new URI::Generic instance from components of URI::Generic
     # with check.  Components are: scheme, userinfo, host, port, registry, path,
@@ -137,7 +137,7 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +scheme+::
     #   Protocol scheme, i.e. 'http','ftp','mailto' and so on.
@@ -162,7 +162,7 @@ module URI
     # +arg_check+::
     #   Check arguments [false by default].
     #
-    # == Description
+    # Description:
     #
     # Creates a new URI::Generic instance from ``generic'' components without check.
     #
@@ -337,19 +337,19 @@ module URI
     protected :set_scheme
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the scheme component +v+
     # (with validation).
     #
     # See also URI::Generic.check_scheme.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -448,19 +448,19 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the +user+ component
     # (with validation).
     #
     # See also URI::Generic.check_user.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -475,19 +475,19 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the +password+ component
     # (with validation).
     #
     # See also URI::Generic.check_password.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -629,19 +629,19 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the host component +v+
     # (with validation).
     #
     # See also URI::Generic.check_host.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -720,19 +720,19 @@ module URI
     protected :set_port
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the port component +v+
     # (with validation).
     #
     # See also URI::Generic.check_port.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -807,19 +807,19 @@ module URI
     protected :set_path
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the path component +v+
     # (with validation).
     #
     # See also URI::Generic.check_path.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -834,16 +834,16 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the query component +v+.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -901,12 +901,12 @@ module URI
     protected :set_opaque
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the opaque component +v+
     # (with validation).
@@ -923,17 +923,17 @@ module URI
     # Checks the fragment +v+ component against the +parser+ Regexp for :FRAGMENT.
     #
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    String
     #
-    # == Description
+    # Description:
     #
     # Public setter for the fragment component +v+
     # (with validation).
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -957,12 +957,12 @@ module URI
     #
     # Returns true if URI is hierarchical.
     #
-    # == Description
+    # Description:
     #
     # URI has components listed in order of decreasing significance from left to right,
     # see RFC3986 https://www.rfc-editor.org/rfc/rfc3986 1.2.3.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1088,16 +1088,16 @@ module URI
     private :merge_path
 
     #
-    # == Args
+    # Args:
     #
     # +oth+::
     #    URI or String
     #
-    # == Description
+    # Description:
     #
     # Destructive form of #merge.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1116,16 +1116,16 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +oth+::
     #    URI or String
     #
-    # == Description
+    # Description:
     #
     # Merges two URIs.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1266,16 +1266,16 @@ module URI
     # :startdoc:
 
     #
-    # == Args
+    # Args:
     #
     # +oth+::
     #    URI or String
     #
-    # == Description
+    # Description:
     #
     # Calculates relative path from oth to self.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1306,16 +1306,16 @@ module URI
     alias - route_from
 
     #
-    # == Args
+    # Args:
     #
     # +oth+::
     #    URI or String
     #
-    # == Description
+    # Description:
     #
     # Calculates relative path to oth from self.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1436,16 +1436,16 @@ module URI
     end
     protected :component_ary
 
-    # == Args
+    # Args:
     #
     # +components+::
     #    Multiple Symbol arguments defined in URI::HTTP.
     #
-    # == Description
+    # Description:
     #
     # Selects specified components from URI.
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
@@ -1469,17 +1469,17 @@ module URI
     end
 
     #
-    # == Args
+    # Args:
     #
     # +v+::
     #    URI or String
     #
-    # == Description
+    # Description:
     #
     # Attempts to parse other URI +oth+,
     # returns [parsed_oth, self].
     #
-    # == Usage
+    # Usage:
     #
     #   require 'uri'
     #
