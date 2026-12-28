@@ -32,30 +32,48 @@ module URI
       fragment
     ].freeze
 
+    # :markup: markdown
     #
-    # == Description
+    # call-seq:
+    #   self.build(object) -> http_uri
     #
-    # Creates a new URI::HTTP object from components, with syntax checking.
+    # Returns a new \URI::HTTP object based on the components found in the given `object`.
     #
-    # The components accepted are userinfo, host, port, path, query, and
-    # fragment.
+    # The component names may include: `host`, `port`, `path`, `query`, `fragment`.
     #
-    # The components should be provided either as an Array, or as a Hash
-    # with keys formed by preceding the component names with a colon.
+    # For compatibility, component name `userinfo` may also be used;
+    # its use is discouraged for security reasons.
+    # When `userinfo` is used, the returned \URI::HTTP object
+    # is not [RFC 1738 compliant](https://www.rfc-editor.org/rfc/rfc1738).
     #
-    # If an Array is used, the components must be passed in the
-    # order <code>[userinfo, host, port, path, query, fragment]</code>.
+    # With argument `object` given as a hash,
+    # the hash keys are component names as symbols;
+    # the hash keys' order does not matter, and not all keys need be provided:
     #
-    # Example:
+    # ```ruby
+    # h = {
+    #   userinfo: nil,
+    #   host: 'example.com',
+    #   port: 8080,
+    #   path: '/search',
+    #   query: 'lang=ruby',
+    #   fragment: 'results'
+    # }
+    # uri = URI::HTTP.build(h)
+    # uri.to_s # => "http://example.com:8080/search?lang=ruby#results"
+    # ```
     #
-    #     uri = URI::HTTP.build(host: 'www.example.com', path: '/foo/bar')
+    # With argument `object` given as an array,
+    # all components must be provided, and in the order shown here:
     #
-    #     uri = URI::HTTP.build([nil, "www.example.com", nil, "/path",
-    #       "query", 'fragment'])
+    # ```
+    # a = h.values        # => [nil, "example.com", 8080, "/search", "lang=ruby", "results"]
+    # uri = URI::HTTP.build(a)
+    # uri.to_s            # => "http://example.com:8080/search?lang=ruby#results"
+    # URI::HTTP.build([]) # Raises ArgumentError: expected Array of or Hash of components of URI::HTTP (userinfo, host, port, path, query, fragment).
+    # ```
     #
-    # Currently, if passed userinfo components this method generates
-    # invalid HTTP URIs as per RFC 1738.
-    #
+
     def self.build(args)
       tmp = Util.make_components_hash(self, args)
       super(tmp)
