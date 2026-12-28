@@ -73,6 +73,18 @@ module URI
     # URI::HTTP.build([]) # Raises ArgumentError: expected Array of or Hash of components of URI::HTTP (userinfo, host, port, path, query, fragment).
     # ```
     #
+    # Defaults:
+    #
+    # ```ruby
+    # uri = URI::HTTP.build({})
+    # uri.userinfo # => nil
+    # uri.host     # => nil
+    # uri.port     # => 80
+    # uri.path     # => ""
+    # uri.query    # => nil
+    # uri.fragment # => nil
+    # ```
+    #
 
     def self.build(args)
       tmp = Util.make_components_hash(self, args)
