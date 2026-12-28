@@ -11,9 +11,12 @@ require_relative 'http'
 
 module URI
 
-  # The default port for HTTPS URIs is 443, and the scheme is 'https:' rather
-  # than 'http:'. Other than that, HTTPS URIs are identical to HTTP URIs;
-  # see URI::HTTP.
+  # \Class \URI::HTTP is a subclass of class URI::HTTP.
+  #
+  # Its only differences:
+  #
+  # - It overrides constant DEFAULT_PORT with a new value `443` (replacing `80`).
+  # - It registers scheme with a new value `HTTPS` (replacing `HTTP`).
   class HTTPS < HTTP
     # A Default port of 443 for URI::HTTPS
     DEFAULT_PORT = 443
