@@ -76,16 +76,16 @@ module URI
     # :markup: markdown
     #
     # call-seq:
-    #   request_uri -> string
+    #   request_uri -> string or nil
     #
     # Returns the string \URI for an \HTTP request, suitable for use with
     # [Net::HTTP::Get](https://docs.ruby-lang.org/en/master/Net/HTTP/Get.html);
     # the string contains the path and query, if present:
     #
     # ```ruby
-    # # Fully loaded URI.
+    # Fully loaded URI.
     # URI::HTTP.build(
-    #   scheme: 'https',
+    #   scheme: 'foo',                                        # Scheme replaced by 'http`.
     #   host: 'www.ruby-lang.org',
     #   port: 8443,
     #   path: '/en/documentation/',
