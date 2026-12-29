@@ -11,6 +11,8 @@ require_relative 'http'
 
 module URI
 
+  # :markup: markdown
+  #
   # \Class \URI::HTTPS is a subclass of class URI::HTTP.
   #
   # Its only differences:
