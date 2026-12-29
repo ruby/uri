@@ -112,7 +112,7 @@ module URI
     # Omits the port, if `80`:
     #
     # ```ruby
-    # URI::HTTP.build(host: 'example.com', port: 80).authority#  # => "example.com"
+    # URI::HTTP.build(host: 'example.com', port: 80).authority  # => "example.com"
     # ```
     #
     # Returns `nil` if neither host nor port present:
