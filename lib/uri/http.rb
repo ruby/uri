@@ -109,7 +109,7 @@ module URI
     # URI::HTTP.build(port: 8080).authority                      # => ":8080"
     # ```
     #
-    # Omits the port, if `80`:
+    # Omits the default port (`80` for \URI::HTTP, `443` for \URI::HTTPS):
     #
     # ```ruby
     # URI::HTTP.build(host: 'example.com', port: 80).authority  # => "example.com"
