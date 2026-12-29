@@ -11,7 +11,7 @@ require_relative 'http'
 
 module URI
 
-  # \Class \URI::HTTP is a subclass of class URI::HTTP.
+  # \Class \URI::HTTPS is a subclass of class URI::HTTP.
   #
   # Its only differences:
   #
