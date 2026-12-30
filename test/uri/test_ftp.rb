@@ -40,6 +40,15 @@ class URI::TestFTP < Test::Unit::TestCase
     assert_equal('/foo/bar/file.ext', u.path)
   end
 
+  def test_normalize_empty_path
+    # An empty FTP path is the login directory; %2F is the root directory.
+    u = URI.parse('ftp://FTP.EXAMPLE.COM')
+    assert_equal('', u.path)
+    assert_equal('ftp://ftp.example.com/', u.normalize.to_s)
+    assert_equal('', u.normalize.path)
+    assert_not_equal(URI.parse('ftp://ftp.example.com/%2F'), u.normalize)
+  end
+
   def test_assemble
     # uri/ftp is conservative and uses the older RFC 1738 rules, rather than
     # assuming everyone else has implemented RFC 2396.
