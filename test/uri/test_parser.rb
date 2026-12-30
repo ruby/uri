@@ -100,6 +100,48 @@ class URI::TestParser < Test::Unit::TestCase
     end
   end
 
+  def test_rfc3986_ipv6
+    valid_addrs = [
+      "1:2:3:4:5:6:7:8",
+      "1:2:3:4:5:6:192.0.2.1",
+      "::1:2:3:4:5:6:7",
+      "::1:2:3:4:5:192.0.2.1",
+      "::1:2:3:4:5:6",
+      "::1:2:3:4:192.0.2.1",
+      "1::2:3:4:5:6:7",
+      "1::2:3:4:5:192.0.2.1",
+      "::1:2:3:4:5",
+      "::1:2:3:192.0.2.1",
+      "1:2::3:4:5:6:7",
+      "::1:2:3:4",
+      "::1:2:3",
+      "::1:2",
+      "::1",
+      "::",
+      "1:2:3:4:5:6:7::",
+    ]
+    valid_addrs.each do |addr|
+      host = "[#{addr}]"
+      assert_equal(["http", nil, host, nil, nil, "/", nil, nil, nil], URI.split("http://#{host}/"))
+      assert_equal([nil, nil, host, nil, nil, "/", nil, nil, nil], URI.split("//#{host}/"))
+    end
+
+    invalid_addrs = [
+      "::1:2:3:4:5:6:7:8",
+      "1::2:3:4:5:6:7:8",
+      "12345::1:2:3:4:5:6",
+      "1:2::3:4:5:6:7:8",
+      "::1:2:3:4:5:6:192.0.2.1",
+      "1::2:3:4:5:6:192.0.2.1",
+      "1:2::3:4:5:6:192.0.2.1",
+    ]
+    invalid_addrs.each do |addr|
+      assert_raise(URI::InvalidURIError, "expected #{addr.inspect} to be rejected") do
+        URI.split("http://[#{addr}]/")
+      end
+    end
+  end
+
   def test_rfc2822_parse_relative_uri
     pre = ->(length) {
       " " * length + "\0"
