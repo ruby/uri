@@ -1347,7 +1347,10 @@ module URI
     # Destructive version of #normalize.
     #
     def normalize!
-      if path&.empty?
+      # Use the internal path: URI::FTP#path strips the leading slash, so
+      # an empty public path there already means the login directory and
+      # must not be rewritten to the root directory (%2F).
+      if @path&.empty?
         set_path('/')
       end
       if scheme && scheme != scheme.downcase
