@@ -1499,6 +1499,8 @@ module URI
     # The proxy URI is obtained from environment variables such as http_proxy,
     # ftp_proxy, no_proxy, etc.
     # If there is no proper proxy, nil is returned.
+    # A value without a scheme, such as <tt>host:port</tt>, is read as an
+    # HTTP proxy.
     #
     # If the optional parameter +env+ is specified, it is used instead of ENV.
     #
@@ -1572,6 +1574,10 @@ module URI
       name = 'no_proxy'
       if no_proxy = env[name] || env[name.upcase]
         return nil unless URI::Generic.use_proxy?(self.hostname, addr, self.port, no_proxy)
+      end
+      # "host:port" would parse as a URI whose scheme is the host name.
+      unless proxy_uri.match?(%r{\A(?:[a-z][a-z\d+\-.]*:)?//}i)
+        proxy_uri = "http://#{proxy_uri}"
       end
       URI.parse(proxy_uri)
     end

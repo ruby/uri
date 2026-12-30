@@ -983,6 +983,24 @@ class URI::TestGeneric < Test::Unit::TestCase
     }
   end
 
+  def test_find_proxy_without_scheme
+    {
+      '127.0.0.1:8080' => 'http://127.0.0.1:8080',
+      'proxy.invalid:8080' => 'http://proxy.invalid:8080',
+      'proxy.invalid' => 'http://proxy.invalid',
+      'user:pass@proxy.invalid:8080' => 'http://user:pass@proxy.invalid:8080',
+      '[2001:db8::1]:8080' => 'http://[2001:db8::1]:8080',
+      '//proxy.invalid:8080' => '//proxy.invalid:8080',
+    }.each do |value, expected|
+      with_proxy_env('http_proxy'=>value) {|env|
+        assert_equal(URI(expected), URI("http://192.0.2.1/").find_proxy(env), value)
+      }
+    end
+    with_proxy_env('https_proxy'=>'proxy.invalid:8080') {|env|
+      assert_equal(URI('http://proxy.invalid:8080'), URI("https://192.0.2.1/").find_proxy(env))
+    }
+  end
+
   def test_find_proxy_get
     with_proxy_env('REQUEST_METHOD'=>'GET') {|env|
       assert_nil(URI("http://192.0.2.1/").find_proxy(env))
