@@ -1101,6 +1101,14 @@ class URI::TestGeneric < Test::Unit::TestCase
       ['::1', '::1', 80, '[::1%eth0]:80', false],
       # Trailing colon treated as no-port (regression guard)
       ['example.com', nil, 80, 'example.com:', false],
+          ['example.com.',nil,80,'example.com',false],
+      ['example.com',nil,80,'example.com.',false],
+      ['sub.example.com.',nil,80,'example.com',false],
+      ['sub.example.com',nil,80,'.example.com.',false],
+      ['badexample.com.',nil,80,'example.com',true],
+      ['example.com.',nil,80,'example.com.:80',false],
+      ['2001:db8::2','2001:db8::2',80,'2001:db8::/32',false],
+      ['192.0.2.1','192.0.2.1',80,'192.0.2.0/24',false],
     ].each do |hostname, addr, port, no_proxy, expected|
       assert_equal expected, URI::Generic.use_proxy?(hostname, addr, port, no_proxy),
         "use_proxy?('#{hostname}', '#{addr}', #{port}, '#{no_proxy}')"

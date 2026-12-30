@@ -1577,7 +1577,7 @@ module URI
     end
 
     def self.use_proxy?(hostname, addr, port, no_proxy) # :nodoc:
-      hostname = hostname.downcase
+      hostname = hostname.downcase.chomp('.')
       dothostname = ".#{hostname}"
       no_proxy.split(/[,\s]+/).each {|entry|
         next if entry.empty?
@@ -1596,7 +1596,8 @@ module URI
         else
           next
         end
-        if !p_port || port == p_port.to_i
+        p_host = p_host.chomp('.') unless p_host.include?('/')
+          if !p_port || port == p_port.to_i
           if p_host.start_with?('.')
             return false if hostname.end_with?(p_host.downcase)
           else
