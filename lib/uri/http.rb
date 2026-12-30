@@ -73,18 +73,32 @@ module URI
       ret
     end
 
+    # :markup: markdown
     #
-    # == Description
+    # call-seq:
+    #   request_uri -> string or nil
     #
-    # Returns the full path for an HTTP request, as required by Net::HTTP::Get.
+    # Returns the string \URI for an \HTTP request, suitable for use with
+    # [Net::HTTP::Get](https://docs.ruby-lang.org/en/master/Net/HTTP/Get.html);
+    # the string contains the path and query, if present:
     #
-    # If the URI contains a query, the full path is URI#path + '?' + URI#query.
-    # Otherwise, the path is simply URI#path.
-    #
-    # Example:
-    #
-    #     uri = URI::HTTP.build(path: '/foo/bar', query: 'test=true')
-    #     uri.request_uri #  => "/foo/bar?test=true"
+    # ```ruby
+    # Fully loaded URI.
+    # URI::HTTP.build(
+    #   scheme: 'foo',                                        # Scheme replaced by 'http`.
+    #   host: 'www.ruby-lang.org',
+    #   port: 8443,
+    #   path: '/en/documentation/',
+    #   query: 'lang=ruby',
+    #   fragment: 'api'
+    # ).request_uri                                           # => "/en/documentation/?lang=ruby"
+    # # Path only.
+    # URI::HTTP.build(path: '/en/documentation/').request_uri # => "/en/documentation/"
+    # # Query only.
+    # URI::HTTP.build(query: 'lang=ruby').request_uri         # => "/?lang=ruby"
+    # # Neither.
+    # URI::HTTP.build({}).request_uri                         # => "/"
+    # ```
     #
     def request_uri
       return unless @path
