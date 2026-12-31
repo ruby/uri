@@ -158,7 +158,12 @@ module URI
     # +fragment+::
     #   Part of the URI after '#' character.
     # +parser+::
-    #   Parser for internal use [URI::DEFAULT_PARSER by default].
+    #   Parser for internal use. With a URI::WHATWG_Parser, or without a
+    #   parser while URI.parser is one, an absolute URI of URI::Generic or
+    #   of a class of a URL Standard scheme (URI::HTTP, URI::HTTPS,
+    #   URI::WS, URI::WSS, URI::FTP and URI::File) becomes a URL of that parser, as
+    #   if its string were parsed; any other URI is bound to
+    #   URI::RFC3986_PARSER.
     # +arg_check+::
     #   Check arguments [false by default].
     #
@@ -171,7 +176,7 @@ module URI
                    path, opaque,
                    query,
                    fragment,
-                   parser = DEFAULT_PARSER,
+                   parser = nil,
                    arg_check = false)
       @scheme = nil
       @user = nil
@@ -182,11 +187,32 @@ module URI
       @query = nil
       @opaque = nil
       @fragment = nil
-      @parser = parser == DEFAULT_PARSER ? nil : parser
+      # #parser gives RFC3986_PARSER for a URI without one, so it is not
+      # kept, nor copied by Marshal. A URL keeps its parser when it is
+      # made one, so that it is not a URL while it is being built.
+      if parser.equal?(RFC3986_PARSER)
+        # The parser of most URIs that are not URLs, which adopts none.
+        @parser = nil
+        adopter = nil
+      else
+        @parser = parser == DEFAULT_PARSER || parser == RFC3986_PARSER || parser.is_a?(WHATWG_Parser) ? nil : parser
+        adopter = parser || PARSER
+        adopter = nil unless adopter.is_a?(WHATWG_Parser)
+      end
+      if adopter && (components = adopter.__send__(:quick_build_components, self, scheme, userinfo, host, port, registry, path, opaque, query, fragment))
+        replace_url_components(components)
+        whatwg_url!(adopter)
+        return
+      end
 
       if arg_check
         self.scheme = scheme
-        self.hostname = host
+        if adopter&.__send__(:adopts?, self.class, @scheme, host)
+          # The host of a URI that becomes a URL follows the URL Standard.
+          self.set_host(adopter.__send__(:url_host, @scheme, host))
+        else
+          self.hostname = host
+        end
         self.port = port
         self.userinfo = userinfo
         self.path = path
@@ -210,8 +236,26 @@ module URI
 
       @scheme&.freeze
       self.set_path('') if !@path && !@opaque # (see RFC2396 Section 5.2)
+      # A URL is read with the port given, and has the default port of its
+      # scheme, which #default_port gives for it.
+      adopter&.__send__(:adopt, self)
       self.set_port(self.default_port) if self.default_port && !@port
     end
+
+    # Sets the components of a relative reference of RFC3986_PARSER as
+    # Generic.new sets them without checking them, which takes longer.
+    def initialize_relative_reference(userinfo, host, port, path, query) # :nodoc:
+      @scheme = nil
+      @user, @password = split_userinfo(userinfo)
+      @host = host
+      @port = port
+      @path = path
+      @query = query
+      @opaque = nil
+      @fragment = nil
+      @parser = nil
+    end
+    private :initialize_relative_reference
 
     #
     # Returns the scheme component of the URI.
@@ -284,25 +328,37 @@ module URI
 
     # Returns the parser to be used.
     #
-    # Unless the +parser+ is defined, DEFAULT_PARSER is used.
+    # Unless the +parser+ is defined, DEFAULT_PARSER is used for a URL,
+    # and RFC3986_PARSER for any other URI, such as one that a version
+    # with RFC3986_PARSER as the default dumped.
     #
     def parser
-      if !defined?(@parser) || !@parser
+      return RFC3986_PARSER unless defined?(@parser)
+      parser = @parser
+      if parser == false
         DEFAULT_PARSER
       else
-        @parser || DEFAULT_PARSER
+        parser || RFC3986_PARSER
       end
     end
 
     # Replaces self by other URI object.
     #
+    # The components are set on a copy first, so that a component failing
+    # its check, as one of a URL can, leaves self as it was.
+    #
     def replace!(oth)
       if self.class != oth.class
         raise ArgumentError, "expected #{self.class} object"
       end
+      raise FrozenError, "can't modify frozen #{self.class}: #{inspect}" if frozen?
 
+      uri = dup
       component.each do |c|
-        self.__send__("#{c}=", oth.__send__(c))
+        uri.__send__("#{c}=", oth.__send__(c))
+      end
+      uri.instance_variables.each do |name|
+        instance_variable_set(name, uri.instance_variable_get(name))
       end
     end
     private :replace!
@@ -868,6 +924,24 @@ module URI
     end
 
     #
+    # == Args
+    #
+    # +v+::
+    #    String
+    #
+    # == Description
+    #
+    # Protected setter for the query component +v+, without the escaping
+    # done by #query=.
+    #
+    # See also URI::Generic.query=.
+    #
+    def set_query(v)
+      @query = v
+    end
+    protected :set_query
+
+    #
     # Checks the opaque +v+ component for RFC2396 compliance and
     # against the +parser+ Regexp for :OPAQUE.
     #
@@ -1212,6 +1286,7 @@ module URI
     # :startdoc:
 
     # :stopdoc:
+
     def route_from0(oth)
       oth = parser.__send__(:convert_to_uri, oth)
       if self.relative?
@@ -1614,3 +1689,5 @@ module URI
     end
   end
 end
+
+require_relative "whatwg_parser/setters"

@@ -2,6 +2,10 @@
 # URI is a module providing classes to handle Uniform Resource Identifiers
 # (RFC2396[https://www.rfc-editor.org/rfc/rfc2396]).
 #
+# URI(), URI.parse, URI.split and URI.join follow the
+# {WHATWG URL Standard}[https://url.spec.whatwg.org/], as web browsers
+# do; see URI::WHATWG_PARSER. URI::RFC3986_PARSER parses by RFC 3986.
+#
 # == Features
 #
 # * Uniform way of handling URIs.
@@ -39,8 +43,11 @@
 #   #    "HTTPS"=>URI::HTTPS, "LDAP"=>URI::LDAP, "LDAPS"=>URI::LDAPS,
 #   #    "MAILTO"=>URI::MailTo, "RSYNC"=>URI::RSYNC}
 #
-#   uri = URI("rsync://rsync.foo.com")
+#   uri = URI::RFC3986_PARSER.parse("rsync://rsync.foo.com")
 #   #=> #<URI::RSYNC rsync://rsync.foo.com>
+#
+# URI() and URI.parse, which follow the URL Standard, make URI::Generic
+# for a scheme other than http, https, ws, wss, ftp and file.
 #
 # == RFC References
 #

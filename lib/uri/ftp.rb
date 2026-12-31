@@ -44,6 +44,10 @@ module URI
     # Typecode prefix ";type=".
     TYPECODE_PREFIX = ';type='.freeze
 
+    # The typecodes at the end of a path.
+    TYPECODE_SUFFIXES = TYPECODE.map { |typecode| "#{TYPECODE_PREFIX}#{typecode}".freeze }.freeze # :nodoc:
+    private_constant :TYPECODE_SUFFIXES
+
     def self.new2(user, password, host, port, path,
                   typecode = nil, arg_check = true) # :nodoc:
       # Do not use this method!  Not tested.  [Bug #7301]
@@ -136,9 +140,16 @@ module URI
       raise InvalidURIError unless path
       path = path.sub(/^\//,'')
       path.sub!(/^%2F/,'/')
+      # The typecode of a URL is read from its path, so it is checked
+      # before it becomes one.
+      if arg_check && (tmp = path.index(TYPECODE_PREFIX))
+        check_typecode(path[tmp + TYPECODE_PREFIX.size..-1])
+      end
+      @typecode = nil
       super(scheme, userinfo, host, port, registry, path, opaque,
             query, fragment, parser, arg_check)
-      @typecode = nil
+      # A URL has its typecode read by #replace_url_components.
+      return if whatwg_url?
       if tmp = @path.index(TYPECODE_PREFIX)
         typecode = @path[tmp + TYPECODE_PREFIX.size..-1]
         @path = @path[0..tmp - 1]
@@ -154,7 +165,13 @@ module URI
     # typecode accessor.
     #
     # See URI::FTP::COMPONENT.
-    attr_reader :typecode
+    #
+    # The typecode of a URL is frozen, as its other components are,
+    # which one loaded by Marshal is not.
+    def typecode
+      @typecode.freeze if whatwg_url?
+      @typecode
+    end
 
     # Validates typecode +v+,
     # returns +true+ or +false+.
@@ -174,7 +191,7 @@ module URI
     # See also URI::FTP.typecode=.
     #
     def set_typecode(v)
-      @typecode = v
+      @typecode = whatwg_url? && v ? v.dup.freeze : v
     end
     protected :set_typecode
 
@@ -208,6 +225,8 @@ module URI
     end
 
     def merge(oth) # :nodoc:
+      # A URL reads the typecode of the result from its path.
+      return super if whatwg_url?
       tmp = super(oth)
       if self != tmp
         tmp.set_typecode(oth.typecode)
@@ -233,9 +252,25 @@ module URI
     #
     # This method will then return "/pub/ruby".
     #
+    # The path of a URL is frozen, as its other components are.
     def path
-      return @path.sub(/^\//,'').sub(/^%2F/,'/')
+      path = @path.sub(/^\//,'').sub(/^%2F/,'/')
+      whatwg_url? ? path.freeze : path
     end
+
+    # Sets the path, which is from the login directory as #path returns
+    # it. The typecode is kept.
+    def path=(v) # :nodoc:
+      return super unless whatwg_url?
+      super("/" + v.sub(/^\//, "%2F"))
+    end
+
+    # The typecode is read from the path that the setter of the URL
+    # Standard gives.
+    def quick_set_path(_) # :nodoc:
+      nil
+    end
+    private :quick_set_path
 
     # Private setter for the path of the URI::FTP.
     def set_path(v)
@@ -243,20 +278,62 @@ module URI
     end
     protected :set_path
 
-    # Returns a String representation of the URI::FTP.
-    def to_s
-      save_path = nil
-      if @typecode
-        save_path = @path
-        @path = @path + TYPECODE_PREFIX + @typecode
-      end
-      str = super
-      if @typecode
-        @path = save_path
-      end
+    protected
 
-      return str
+    # The path of the URL record, with the typecode.
+    def url_path # :nodoc:
+      @typecode ? "#{@path}#{TYPECODE_PREFIX}#{@typecode}" : @path
     end
+
+    private
+
+    # The typecode of a URL is the end of its path. The typecode is kept
+    # for a path without one, which a setter of the URL Standard gives
+    # for #path=.
+    def replace_url_components(components, input = nil) # :nodoc:
+      # WHATWG_Parser#build allocates a URI without #initialize.
+      @typecode = nil unless defined?(@typecode)
+      super
+      if @path.end_with?(*TYPECODE_SUFFIXES)
+        @typecode = @path[-1].freeze
+        @path = @path[0, @path.size - TYPECODE_SUFFIXES[0].size].freeze
+      end
+    end
+
+    def replace!(oth) # :nodoc:
+      return super unless whatwg_url?
+      return super.tap { @typecode = oth.typecode } if oth.is_a?(FTP)
+
+      # A URL of another class, of the same scheme after #scheme=, has
+      # its typecode, if any, at the end of its path, which is read from
+      # there. The typecode is kept when the URL is rejected.
+      typecode = @typecode
+      @typecode = nil
+      begin
+        super
+      rescue ArgumentError
+        @typecode = typecode
+        raise
+      end
+    end
+
+    public
+
+    # Returns a String representation of the URI::FTP.
+    #
+    # The typecode is written after the path, before the query and the
+    # fragment, without changing the path, so that the URI can be read
+    # by other threads and frozen.
+    def to_s
+      str = super
+      return str unless @typecode && !@opaque
+
+      tail = 0
+      tail += @query.size + 1 if @query
+      tail += @fragment.size + 1 if @fragment
+      str.insert(str.size - tail, TYPECODE_PREFIX + @typecode)
+    end
+    alias to_str to_s
   end
 
   register_scheme 'FTP', FTP

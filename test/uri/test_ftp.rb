@@ -4,6 +4,12 @@ require 'uri/ftp'
 
 class URI::TestFTP < Test::Unit::TestCase
   def setup
+    # These tests are of URI::RFC3986_PARSER, which is not the default.
+    URI.parser = URI::RFC3986_PARSER
+  end
+
+  def teardown
+    URI.parser = URI::DEFAULT_PARSER
   end
 
   def test_parse
