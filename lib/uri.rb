@@ -37,7 +37,8 @@
 #   URI.scheme_list
 #   #=> {"FILE"=>URI::File, "FTP"=>URI::FTP, "HTTP"=>URI::HTTP,
 #   #    "HTTPS"=>URI::HTTPS, "LDAP"=>URI::LDAP, "LDAPS"=>URI::LDAPS,
-#   #    "MAILTO"=>URI::MailTo, "RSYNC"=>URI::RSYNC}
+#   #    "MAILTO"=>URI::MailTo, "RSYNC"=>URI::RSYNC, "WS"=>URI::WS,
+#   #    "WSS"=>URI::WSS}
 #
 #   uri = URI("rsync://rsync.foo.com")
 #   #=> #<URI::RSYNC rsync://rsync.foo.com>
