@@ -1,0 +1,14 @@
+[
+  {
+    "setter": "username",
+    "href": "http://:secret@example.net",
+    "new_value": "me",
+    "reason": "user= clears the password, as URI::Generic#user= does (CVE-2025-27221)"
+  },
+  {
+    "setter": "username",
+    "href": "http://me:secret@example.net",
+    "new_value": "",
+    "reason": "user= clears the password, as URI::Generic#user= does (CVE-2025-27221)"
+  }
+]

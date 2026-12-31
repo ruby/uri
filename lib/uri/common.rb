@@ -11,22 +11,107 @@
 
 require_relative "rfc2396_parser"
 require_relative "rfc3986_parser"
+require_relative "whatwg_parser"
 
 module URI
   # The default parser instance for RFC 2396.
   RFC2396_PARSER = RFC2396_Parser.new
   Ractor.make_shareable(RFC2396_PARSER) if defined?(Ractor)
 
-  # The default parser instance for RFC 3986.
+  # The parser instance for RFC 3986. It is not the default; use it
+  # directly, or switch URI(), URI.parse, URI.split, URI.join and the
+  # building of URIs to it with <tt>URI.parser = URI::RFC3986_PARSER</tt>.
   RFC3986_PARSER = RFC3986_Parser.new
   Ractor.make_shareable(RFC3986_PARSER) if defined?(Ractor)
 
-  # The default parser instance.
-  DEFAULT_PARSER = RFC3986_PARSER
+  # The parser instance for the WHATWG URL Standard
+  # (https://url.spec.whatwg.org/), which browsers follow. It is the
+  # default parser, used by URI(), URI.parse, URI.split and URI.join:
+  #
+  #   URI("HTTP://EXAMPLE.com:80/a/../b c")
+  #   # => #<URI::HTTP http://example.com/b%20c>
+  #   URI("http://0x7f.1/")
+  #   # => #<URI::HTTP http://127.0.0.1/>
+  #
+  # The URL Standard has no relative URL without a base URL, so a
+  # relative reference, a string without a scheme by the URL Standard, is
+  # parsed by URI::RFC3986_PARSER. A relative URI, such as one that
+  # URI::Generic#route_to returns, is bound to URI::RFC3986_PARSER, and is
+  # resolved by the URL Standard against a URL. A string merged into a
+  # relative URI is parsed by URI.parser, as URI.join parses it:
+  #
+  #   URI("/relative")
+  #   # => #<URI::Generic /relative>
+  #   URI("/relative").parser.equal?(URI::RFC3986_PARSER)
+  #   # => true
+  #   URI.join("http://example.com/a/b", "../c")
+  #   # => #<URI::HTTP http://example.com/c>
+  #   URI("http://example.com/a") + "//0x7f.1/"
+  #   # => #<URI::HTTP http://127.0.0.1/>
+  #   URI("/relative") + "http://0x7f.1/"
+  #   # => #<URI::HTTP http://127.0.0.1/>
+  #
+  # Only http, https, ws, wss, ftp and file URLs become instances of
+  # their scheme's class; other schemes become URI::Generic. A non-ASCII domain
+  # is converted to ASCII (IDNA, UTS #46):
+  #
+  #   URI("http://\u{65E5}\u{672C}\u{8A9E}.jp/").host
+  #   # => "xn--wgv71a119e.jp"
+  #
+  # IDNA uses the Unicode data of the running Ruby, as String#upcase
+  # does, so a domain with a character added in a later version of
+  # Unicode than RbConfig::CONFIG["UNICODE_VERSION"], or than that of the
+  # data bundled for IDNA, is invalid.
+  #
+  # As mailto and ldap URLs become URI::Generic, code that relies on
+  # URI::MailTo or URI::LDAP does not work for them. URI::RFC3986_PARSER
+  # still parses them into those classes. An ftp URL is a URI::FTP that
+  # keeps the API of RFC 1738: a typecode at the end of the path is
+  # URI::FTP#typecode, and URI::FTP#path is from the login directory:
+  #
+  #   uri = URI("FTP://Example.com:21/%2Fpub/./ruby;type=i")
+  #   # => #<URI::FTP ftp://example.com/%2Fpub/ruby;type=i>
+  #   uri.path     # => "/pub/ruby"
+  #   uri.typecode # => "i"
+  #
+  # While URI.parser is URI::WHATWG_PARSER, URI::Generic.build,
+  # URI::Generic.new without a parser and the build methods of URI::HTTP,
+  # URI::HTTPS, URI::WS, URI::WSS, URI::FTP and URI::File build an
+  # absolute URI as a URL, as if its string were parsed. So does
+  # URI::Generic.new given URI::WHATWG_PARSER:
+  #
+  #   URI::HTTP.build(host: "0x7f.1", path: "/a/../b")
+  #   # => #<URI::HTTP http://127.0.0.1/b>
+  #
+  # The setters of a URL follow the setters of the URL Standard, and
+  # leave the URL unchanged for a value that the URL Standard ignores:
+  #
+  #   uri = URI("http://example.com/")
+  #   uri.port = "8080abc"
+  #   uri.to_s
+  #   # => "http://example.com:8080/"
+  #   uri.port = "abc"
+  #   uri.to_s
+  #   # => "http://example.com:8080/"
+  #
+  # As for any URI, scheme= does not change the class of the object.
+  # Parse the URI again to get the class of its new scheme:
+  #
+  #   uri.scheme = "https"
+  #   uri
+  #   # => #<URI::HTTP https://example.com:8080/>
+  #   URI(uri.to_s)
+  #   # => #<URI::HTTPS https://example.com:8080/>
+  WHATWG_PARSER = WHATWG_Parser.new
+  Ractor.make_shareable(WHATWG_PARSER) if defined?(Ractor)
+
+  # The default parser instance, URI::WHATWG_PARSER.
+  DEFAULT_PARSER = WHATWG_PARSER
   Ractor.make_shareable(DEFAULT_PARSER) if defined?(Ractor)
 
-  # Set the default parser instance.
-  def self.parser=(parser = RFC3986_PARSER)
+  # Sets the parser that URI(), URI.parse, URI.split and URI.join use,
+  # URI::DEFAULT_PARSER without an argument.
+  def self.parser=(parser = DEFAULT_PARSER)
     remove_const(:Parser) if defined?(::URI::Parser)
     const_set("Parser", parser.class)
 
@@ -45,7 +130,7 @@ module URI
       const_set(sym, str)
     end
   end
-  self.parser = RFC3986_PARSER
+  self.parser = DEFAULT_PARSER
 
   def self.const_missing(const) # :nodoc:
     if const == :REGEXP
@@ -133,15 +218,22 @@ module URI
   private_constant :Schemes
 
   # Registers the given +klass+ as the class to be instantiated
-  # when parsing a \URI with the given +scheme+:
+  # when parsing a \URI with the given +scheme+ by URI::RFC3986_PARSER:
   #
   #   URI.register_scheme('MS_SEARCH', URI::Generic) # => URI::Generic
   #   URI.scheme_list['MS_SEARCH']                   # => URI::Generic
   #
+  # URI::WHATWG_PARSER, the default parser, does not use the class: a URL
+  # of http, https, ws, wss, ftp or file is of the class of the URI module
+  # for its scheme, and a URL of any other scheme is a URI::Generic.
+  #
   # Note that after calling String#upcase on +scheme+, it must be a valid
   # constant name.
   def self.register_scheme(scheme, klass)
-    Schemes.register(scheme, klass)
+    registered = Schemes.register(scheme, klass)
+    # The classes of URI::WHATWG_PARSER, which are not replaced.
+    WHATWG_Parser.__send__(:class_registered, scheme, klass)
+    registered
   end
 
   # Returns a hash of the defined schemes:
@@ -240,18 +332,21 @@ module URI
   #   URI.parse('http://john.doe@www.example.com:123/forum/questions/?tag=networking&order=newest#top')
   #   # => #<URI::HTTP http://john.doe@www.example.com:123/forum/questions/?tag=networking&order=newest#top>
   #
-  # It's recommended to first URI::RFC2396_PARSER.escape string +uri+
-  # if it may contain invalid URI characters.
+  # The string is parsed as a URL of the
+  # {WHATWG URL Standard}[https://url.spec.whatwg.org/], which
+  # percent-encodes the characters that are not allowed in a URL. A
+  # string without a scheme is a relative reference, which
+  # URI::RFC3986_PARSER parses.
   #
   def self.parse(uri)
     PARSER.parse(uri)
   end
 
-  # Merges the given URI strings +str+
-  # per {RFC 2396}[https://www.rfc-editor.org/rfc/rfc2396.html].
-  #
-  # Each string in +str+ is converted to an
-  # {RFC3986 URI}[https://www.rfc-editor.org/rfc/rfc3986.html] before being merged.
+  # Resolves each of the given URI strings +str+ after the first against
+  # the result so far, as the
+  # {WHATWG URL Standard}[https://url.spec.whatwg.org/] parses a URL
+  # against a base URL. A relative result so far is replaced with an
+  # absolute URI only, as in URI::Generic#merge.
   #
   # Examples:
   #
