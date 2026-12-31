@@ -49,6 +49,24 @@ class URI::TestFTP < Test::Unit::TestCase
                  uri.to_s)
   end
 
+  def test_assemble_without_path
+    uri = URI::FTP.build(host: 'ftp.example.com')
+    assert_equal('ftp://ftp.example.com/', uri.to_s)
+    assert_equal('', uri.path)
+
+    uri = URI::FTP.build([nil, 'ftp.example.com', nil, nil, nil])
+    assert_equal('ftp://ftp.example.com/', uri.to_s)
+
+    uri = URI::FTP.build(host: 'ftp.example.com', typecode: 'i')
+    assert_equal('ftp://ftp.example.com/;type=i', uri.to_s)
+    assert_equal('i', uri.typecode)
+  end
+
+  def test_assemble_with_empty_and_root_path
+    assert_equal('ftp://ftp.example.com/', URI::FTP.build(host: 'ftp.example.com', path: '').to_s)
+    assert_equal('ftp://ftp.example.com/%2F', URI::FTP.build(host: 'ftp.example.com', path: '/').to_s)
+  end
+
   def test_select
     assert_equal(['ftp', 'a.b.c', 21], URI.parse('ftp://a.b.c/').select(:scheme, :host, :port))
     u = URI.parse('ftp://a.b.c/')
